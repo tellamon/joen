@@ -255,3 +255,21 @@
   queuePosition();
 })();
 
+
+/* Contact actions are button clicks, not completed enquiries. */
+(() => {
+  if (!window.__joeunAnalytics || window.__joeunContactTracking) return;
+  window.__joeunContactTracking = true;
+  document.addEventListener('click', event => {
+    const link = event.target.closest && event.target.closest('a[href]');
+    if (!link || typeof window.gtag !== 'function') return;
+    let url;
+    try { url = new URL(link.href, location.href); } catch (_) { return; }
+    let name;
+    if (url.protocol === 'tel:') name = 'contact_phone_click';
+    else if (url.hostname === 'talk.naver.com' && url.pathname === '/ct/wc97rc') name = 'contact_talktalk_click';
+    else if (url.hostname === 'pf.kakao.com' && url.pathname.replace(/\/$/, '') === '/_xkbwWn/chat') name = 'contact_kakao_click';
+    if (!name) return;
+    window.gtag('event', name, {page_path:location.pathname, transport_type:'beacon'});
+  });
+})();
